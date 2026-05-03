@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - GameStore</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <h1>Admin Panel</h1>
+        
+        <div class="admin-section">
+            <h2>Manajemen User</h2>
+            <div id="usersList"></div>
+            <div class="admin-form">
+                <h3>Tambah/Edit Saldo User</h3>
+                <select id="adminUserId"></select>
+                <input type="number" id="balanceAmount" placeholder="Jumlah Saldo">
+                <button onclick="updateUserBalance()" class="btn-primary">Update Saldo</button>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h2>Manajemen Produk</h2>
+            <div id="productsList"></div>
+            <div class="admin-form">
+                <h3>Tambah Produk Baru</h3>
+                <input type="text" id="newProductName" placeholder="Nama Produk (Game)">
+                <input type="text" id="newProductPrice" placeholder="Harga">
+                <input type="text" id="newProductLink" placeholder="Link File Product JSON">
+                <button onclick="addNewProduct()" class="btn-primary">Tambah Produk</button>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h2>Transaksi Pending</h2>
+            <div id="transactionsList"></div>
+        </div>
+    </div>
+    <script src="admin.js"></script>
+</body>
+</html>

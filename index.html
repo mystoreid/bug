@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStore - Beli Produk Digital</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login/Register Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="switchAuth('login')">Login</button>
+                <button class="tab-btn" onclick="switchAuth('register')">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form active">
+                <h3>Login ke Akun</h3>
+                <input type="text" id="loginUsername" placeholder="Username">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <label class="remember-me">
+                    <input type="checkbox" id="rememberMe"> Remember Me
+                </label>
+                <button onclick="login()" class="btn-primary">Login</button>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form">
+                <h3>Buat Akun Baru</h3>
+                <input type="text" id="regUsername" placeholder="Username">
+                <input type="password" id="regPassword" placeholder="Password">
+                <button onclick="register()" class="btn-primary">Register</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (setelah login) -->
+    <div id="mainApp" style="display: none;">
+        <!-- Header -->
+        <div class="header">
+            <div class="user-info">
+                <span id="userName"></span>
+                <div class="balance">
+                    Saldo: Rp <span id="userBalance">0</span>
+                    <button onclick="topUpManual()" class="btn-topup">Top Up</button>
+                </div>
+            </div>
+            <button onclick="logout()" class="btn-logout">Logout</button>
+        </div>
+
+        <!-- Cards Container -->
+        <div class="cards-container" id="cardsContainer"></div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeProductModal()">&times;</span>
+            <div id="productContent"></div>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div id="purchaseModal" class="modal">
+        <div class="modal-content">
+            <h3>Form Pembelian</h3>
+            <form id="purchaseForm">
+                <input type="text" id="buyerName" placeholder="Nama Lengkap" required>
+                <input type="text" id="targetNumber" placeholder="No Target (HP/ID Game)" required>
+                <label class="checkbox">
+                    <input type="checkbox" id="agreeTerms" required>
+                    Saya siap menunggu pengiriman bug paling lambat 5 menit
+                </label>
+                <div class="product-price" id="purchasePrice"></div>
+                <button type="submit" class="btn-primary">Beli Sekarang</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Code Activation Modal -->
+    <div id="codeModal" class="modal">
+        <div class="modal-content">
+            <h3>Kode Aktivasi Anda</h3>
+            <div class="code-display" id="activationCode"></div>
+            <button onclick="copyCode()" class="btn-primary">Salin Kode</button>
+            <button onclick="sendToBot()" class="btn-secondary">Kirim ke Bot WhatsApp</button>
+            <div class="bot-info">
+                Bot WhatsApp: 6285177118565
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
