@@ -2,409 +2,358 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Google Form Token Extractor - Fix Version</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Form Token Extractor - WORKING</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
         }
 
         body {
-            background: linear-gradient(145deg, #f0f4fa 0%, #e6ecf4 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
         }
 
         .card {
-            max-width: 800px;
-            width: 100%;
-            background: rgba(255,255,255,0.96);
-            border-radius: 42px;
-            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25);
-            padding: 24px 28px 36px;
-            border: 1px solid rgba(255,255,255,0.5);
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
         }
 
         h1 {
-            font-size: 1.9rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #1F2B48, #2c3e66);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            margin-bottom: 8px;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
         }
 
         .sub {
-            color: #5b6e8c;
-            border-left: 4px solid #3b82f6;
-            padding-left: 12px;
-            margin-bottom: 28px;
-            font-weight: 450;
-            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
         }
 
         .input-group {
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         label {
-            font-weight: 600;
-            color: #1e2a44;
             display: block;
             margin-bottom: 8px;
-            font-size: 0.9rem;
+            font-weight: 600;
+            color: #555;
         }
 
-        .url-input {
+        input[type="text"], textarea {
             width: 100%;
-            padding: 14px 18px;
-            font-size: 0.95rem;
-            border: 2px solid #dce3ec;
-            border-radius: 28px;
-            background: white;
-            transition: all 0.2s;
-            outline: none;
-            color: #0a1c2f;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
         }
 
-        .url-input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
         }
 
         .btn-group {
             display: flex;
-            flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 30px;
-            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
         }
 
-        .btn {
-            background: #1f2f4f;
+        button {
+            padding: 10px 20px;
             border: none;
-            padding: 12px 28px;
-            border-radius: 40px;
+            border-radius: 10px;
             font-weight: 600;
-            font-size: 0.9rem;
-            color: white;
             cursor: pointer;
-            transition: transform 0.1s, background 0.2s;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            font-size: 14px;
         }
 
         .btn-primary {
-            background: #2563eb;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
         }
 
         .btn-primary:hover {
-            background: #1d4ed8;
-            transform: scale(0.97);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
         }
 
         .btn-secondary {
-            background: #475569;
+            background: #48bb78;
+            color: white;
         }
 
         .btn-secondary:hover {
-            background: #334155;
+            background: #38a169;
+        }
+
+        .btn-info {
+            background: #4299e1;
+            color: white;
         }
 
         .status {
-            background: #f1f5f9;
-            padding: 12px 18px;
-            border-radius: 24px;
-            margin-bottom: 24px;
-            font-size: 0.85rem;
-            color: #2c3e5c;
-            border-left: 5px solid #94a3b8;
+            background: #f7fafc;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            font-size: 14px;
         }
 
-        .result-card {
-            background: #fef9e8;
-            border-radius: 28px;
+        .result-box {
+            background: #fef5e7;
+            border-radius: 15px;
             padding: 20px;
             margin-top: 20px;
-            border: 1px solid #ffe6b3;
+            border: 2px solid #fbd38d;
         }
 
-        .token-label {
-            font-weight: 700;
-            font-size: 0.85rem;
+        .token-header {
+            font-size: 12px;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #b45309;
-            margin-bottom: 6px;
+            font-weight: bold;
+            color: #d69e2e;
+            margin-bottom: 10px;
         }
 
         .token-value {
-            background: #ffffffd9;
-            padding: 12px 18px;
-            border-radius: 20px;
-            font-family: 'Fira Code', monospace;
-            font-weight: 500;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
             word-break: break-all;
-            font-size: 1rem;
-            color: #1e293b;
-            border: 1px solid #fed7aa;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 15px;
+            border: 1px solid #fbd38d;
         }
 
         .copy-btn {
-            background: #e9eef3;
-            border: none;
-            padding: 6px 18px;
-            border-radius: 40px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            cursor: pointer;
+            background: #ed8936;
+            color: white;
+            padding: 8px 20px;
+            font-size: 14px;
         }
 
         .copy-btn:hover {
-            background: #d1dbe8;
+            background: #dd6b20;
         }
 
         .error-box {
-            background: #ffe6e5;
-            border-left: 6px solid #dc2626;
-            padding: 12px 18px;
-            border-radius: 20px;
-            color: #991b1b;
-            font-weight: 500;
+            background: #fed7d7;
+            border-left: 4px solid #e53e3e;
+            padding: 15px;
+            border-radius: 10px;
+            color: #c53030;
         }
 
-        hr {
-            margin: 15px 0;
-            border: 0;
-            height: 1px;
-            background: linear-gradient(to right, #cbd5e1, transparent);
+        .step-box {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
         }
 
-        .example {
-            font-size: 0.75rem;
-            color: #546e7a;
-            margin-top: 18px;
-            text-align: center;
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2d3748;
         }
 
-        .debug-info {
-            font-size: 0.7rem;
-            color: #6b7280;
-            margin-top: 8px;
+        .step {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        kbd {
+            background: #2d3748;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 5px;
             font-family: monospace;
+            font-size: 12px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
     </style>
 </head>
 <body>
+    <div class="container">
+        <div class="card">
+            <h1>🔐 Google Form Token Extractor</h1>
+            <div class="sub">Cari token dari struktur <code>jsmodel="CP1oW" data-params</code></div>
 
-<div class="card">
-    <h1>🔍 Google Form Token Finder</h1>
-    <div class="sub">Ekstrak token otomatis — mendukung demo & URL publik</div>
+            <div class="input-group">
+                <label>🔗 URL Google Form</label>
+                <input type="text" id="formUrl" placeholder="https://docs.google.com/forms/d/e/1FAIpQLSxxxxx/viewform">
+            </div>
 
-    <div class="input-group">
-        <label>📎 Masukkan URL Google Form</label>
-        <input type="url" id="formUrl" class="url-input" placeholder="https://docs.google.com/forms/d/e/1FAIpQLS.../viewform" value="">
+            <div class="btn-group">
+                <button id="fetchBtn" class="btn-primary">🚀 Ekstrak Token (Auto)</button>
+                <button id="demoBtn" class="btn-secondary">🎯 Demo Sampel</button>
+            </div>
+
+            <div id="status" class="status">
+                💡 Klik "Demo Sampel" untuk melihat cara kerja, atau paste link di atas
+            </div>
+
+            <div id="result"></div>
+        </div>
+
+        <div class="card">
+            <div class="step-box">
+                <div class="step-title">📖 CARA MANUAL (PALING AMPUH jika auto gagal):</div>
+                <div class="step">1. Buka link Google Form di browser</div>
+                <div class="step">2. Klik kanan → <kbd>View Page Source</kbd> (atau <kbd>Ctrl+U</kbd>)</div>
+                <div class="step">3. <kbd>Ctrl+A</kbd> (select all) lalu <kbd>Ctrl+C</kbd> (copy)</div>
+                <div class="step">4. Tempelkan HTML di bawah 👇</div>
+                <div class="step">5. Klik <strong>"Paste & Ekstrak"</strong></div>
+                
+                <textarea id="manualHtml" rows="8" style="margin-top: 15px; font-family: monospace; font-size: 12px;" placeholder="Paste source code HTML dari Google Form di sini..."></textarea>
+                
+                <button id="pasteBtn" style="margin-top: 10px; background: #4299e1; color: white; width: 100%;">📋 Paste & Ekstrak Token</button>
+            </div>
+        </div>
     </div>
 
-    <div class="btn-group">
-        <button id="fetchBtn" class="btn btn-primary">🔎 Ambil & Cari Token</button>
-        <button id="testDemoBtn" class="btn btn-secondary">🧪 Uji Demo (Simulasi)</button>
-    </div>
-
-    <div id="statusMessage" class="status">
-        💡 Masukkan link Google Form atau klik tombol demo
-    </div>
-
-    <div id="resultContainer"></div>
-    <div class="example">
-        ⚡ Mencari div dengan <strong>jsmodel="CP1oW"</strong> lalu mengekstrak token dari struktur <strong>[2,100,["TOKEN"]]</strong>
-    </div>
-</div>
-
-<script>
-    (function() {
-        // ================= FUNGSI EKSTRAKSI YANG LEBIH ROBUST =================
+    <script>
+        // ==================== FUNGSI EKSTRAKSI TOKEN ====================
         function extractTokenFromHtml(htmlString) {
+            console.log("Mulai ekstraksi token...");
+            
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlString, 'text/html');
             
             // Cari div dengan jsmodel="CP1oW"
             const targetDiv = doc.querySelector('div[jsmodel="CP1oW"]');
             if (!targetDiv) {
-                console.warn("Tidak ditemukan div dengan jsmodel='CP1oW'");
+                console.error("Div dengan jsmodel='CP1oW' tidak ditemukan");
                 return null;
             }
             
+            console.log("✅ Div ditemukan");
             const dataParams = targetDiv.getAttribute('data-params');
-            if (!dataParams || dataParams.trim() === '') {
-                console.warn("Attribute data-params tidak ada atau kosong");
+            if (!dataParams) {
+                console.error("Attribute data-params tidak ada");
                 return null;
             }
             
-            console.log("Data params ditemukan, panjang:", dataParams.length);
+            console.log("✅ data-params panjang:", dataParams.length);
             
-            // STRATEGI 1: Mencari pola [2,100,["TOKEN"]]
-            // Regex yang lebih fleksibel: [2,100,[" ... "]]
-            const pattern1 = /\[\s*2\s*,\s*100\s*,\s*\[\s*\"([^\"]*?)\"\s*\]\s*\]/;
-            let match = pattern1.exec(dataParams);
+            // ---- POLA PENCARIAN TOKEN (Multiple Pattern) ----
+            let token = null;
+            
+            // Pattern 1: [2,100,["TOKEN"]]
+            let match = dataParams.match(/\[\s*2\s*,\s*100\s*,\s*\[\s*"([^"]+?)"\s*\]\s*\]/);
             if (match && match[1]) {
-                console.log("Token ditemukan dengan pattern1:", match[1]);
-                return match[1];
+                token = match[1];
+                console.log("Pattern 1 match:", token);
+                return token;
             }
             
-            // STRATEGI 2: Mencari pola ["TOKEN"] diikuti dengan ]] (nested array)
-            const pattern2 = /\[\s*\[\s*2\s*,\s*100\s*,\s*\[\s*\"([^\"]*?)\"\s*\]\s*\]\s*\]/;
-            match = pattern2.exec(dataParams);
+            // Pattern 2: [[2,100,["TOKEN"]]]
+            match = dataParams.match(/\[\s*\[\s*2\s*,\s*100\s*,\s*\[\s*"([^"]+?)"\s*\]\s*\]\s*\]/);
             if (match && match[1]) {
-                console.log("Token ditemukan dengan pattern2:", match[1]);
-                return match[1];
+                token = match[1];
+                console.log("Pattern 2 match:", token);
+                return token;
             }
             
-            // STRATEGI 3: Mencari dalam konteks array yang mengandung 2,100
-            const pattern3 = /2\s*,\s*100\s*,\s*\[\s*\"([^\"]+?)\"\s*\]/;
-            match = pattern3.exec(dataParams);
+            // Pattern 3: 2,100,["TOKEN"]
+            match = dataParams.match(/2\s*,\s*100\s*,\s*\[\s*"([^"]+?)"\s*\]/);
             if (match && match[1]) {
-                console.log("Token ditemukan dengan pattern3:", match[1]);
-                return match[1];
+                token = match[1];
+                console.log("Pattern 3 match:", token);
+                return token;
             }
             
-            // STRATEGI 4: Mencari semua string dalam kurung dan memfilter yang mirip token
-            const stringPattern = /\[\s*\"([^\"]{5,})\"\s*\]/g;
-            let matches = [];
-            let m;
-            while ((m = stringPattern.exec(dataParams)) !== null) {
-                if (m[1] && !m[1].match(/^(i1|i2|i3|i4|true|false|null|\d+)$/i) && m[1].length > 2) {
-                    matches.push(m[1]);
+            // Pattern 4: Cari string panjang di dalam kurung
+            const allStrings = dataParams.match(/\[\s*"([^"]{5,})"\s*\]/g);
+            if (allStrings) {
+                for (let str of allStrings) {
+                    const innerMatch = str.match(/"([^"]+)"/);
+                    if (innerMatch && innerMatch[1]) {
+                        const potential = innerMatch[1];
+                        // Filter yang bukan i1, i2, true, false, null, angka
+                        if (!potential.match(/^(i1|i2|i3|i4|true|false|null|\d+)$/i) && potential.length > 3) {
+                            token = potential;
+                            console.log("Pattern 4 match:", token);
+                            return token;
+                        }
+                    }
                 }
             }
             
-            if (matches.length > 0) {
-                // Ambil yang paling panjang atau yang mengandung karakter alfanumerik
-                let bestMatch = matches.reduce((a, b) => a.length > b.length ? a : b);
-                console.log("Token ditemukan dengan pattern4 (fallback):", bestMatch);
-                return bestMatch;
-            }
-            
-            console.warn("Tidak ada pola yang cocok");
+            console.error("Tidak ada pola token yang cocok");
             return null;
         }
         
-        // ================= FUNGSI FETCH DENGAN PROXY =================
-        async function fetchGoogleFormHtml(url) {
-            if (!url.includes('docs.google.com/forms') && !url.includes('google.com/forms')) {
-                throw new Error('URL harus berupa Google Form yang valid (docs.google.com/forms)');
-            }
+        // ==================== TAMPILKAN HASIL ====================
+        function displayResult(token, method = 'auto') {
+            const resultDiv = document.getElementById('result');
             
-            // Menggunakan beberapa proxy untuk redundansi
-            const proxyUrls = [
-                `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
-                `https://cors-anywhere.herokuapp.com/${url}`,
-                `https://corsproxy.io/?${encodeURIComponent(url)}`
-            ];
-            
-            let lastError = null;
-            for (let proxyUrl of proxyUrls) {
-                try {
-                    console.log("Mencoba proxy:", proxyUrl.substring(0, 50));
-                    const response = await fetch(proxyUrl, {
-                        headers: {
-                            'Origin': window.location.origin
-                        }
-                    });
-                    
-                    if (!response.ok) continue;
-                    
-                    const data = await response.json();
-                    if (data.contents) {
-                        return data.contents;
-                    }
-                    if (typeof data === 'string') {
-                        return data;
-                    }
-                } catch (err) {
-                    lastError = err;
-                    console.warn("Proxy gagal:", err.message);
-                    continue;
-                }
-            }
-            
-            throw new Error(`Semua proxy gagal. Terakhir: ${lastError?.message || 'Tidak dapat mengakses URL'}`);
-        }
-        
-        // ================= DOM ELEMENTS =================
-        const urlInput = document.getElementById('formUrl');
-        const fetchBtn = document.getElementById('fetchBtn');
-        const testDemoBtn = document.getElementById('testDemoBtn');
-        const statusDiv = document.getElementById('statusMessage');
-        const resultContainer = document.getElementById('resultContainer');
-        
-        function setStatus(message, isError = false) {
-            statusDiv.innerHTML = message;
-            if (isError) {
-                statusDiv.style.background = "#ffe6e5";
-                statusDiv.style.borderLeftColor = "#dc2626";
-                statusDiv.style.color = "#991b1b";
-            } else {
-                statusDiv.style.background = "#f1f5f9";
-                statusDiv.style.borderLeftColor = "#94a3b8";
-                statusDiv.style.color = "#2c3e5c";
-            }
-        }
-        
-        function displayToken(token, debugInfo = null) {
             if (!token) {
-                resultContainer.innerHTML = `
+                resultDiv.innerHTML = `
                     <div class="error-box">
-                        ❌ Token tidak ditemukan dalam HTML Google Form.<br><br>
-                        📌 Pastikan:<br>
-                        • Form memiliki elemen div dengan <strong>jsmodel="CP1oW"</strong><br>
-                        • Di dalamnya ada atribut <strong>data-params</strong><br>
-                        • Terdapat struktur <strong>[2,100,["TOKEN"]]</strong><br><br>
-                        💡 Coba klik tombol "Uji Demo" untuk melihat contoh yang berhasil.
-                        ${debugInfo ? `<div class="debug-info">🔧 Debug: ${debugInfo}</div>` : ''}
+                        <strong>❌ Token tidak ditemukan!</strong><br><br>
+                        Kemungkinan penyebab:<br>
+                        • HTML tidak mengandung <code>div jsmodel="CP1oW"</code><br>
+                        • Struktur <code>data-params</code> berbeda<br>
+                        • Token sudah tidak valid atau expired<br><br>
+                        💡 <strong>Saran:</strong> Gunakan metode manual "Paste HTML" di bawah
                     </div>
                 `;
                 return;
             }
             
-            resultContainer.innerHTML = `
-                <div class="result-card">
-                    <div class="token-label">🔑 TOKEN BERHASIL DIAMBIL</div>
+            resultDiv.innerHTML = `
+                <div class="result-box">
+                    <div class="token-header">🎉 TOKEN BERHASIL DIAMBIL! (${method === 'demo' ? 'DEMO' : 'DARI FORM'})</div>
                     <div class="token-value">
-                        <span style="font-family: monospace; font-weight:600; word-break:break-all;">${escapeHtml(token)}</span>
-                        <button class="copy-btn" id="copyTokenBtn">📋 Salin Token</button>
+                        ${escapeHtml(token)}
                     </div>
-                    <hr>
-                    <div style="font-size: 0.75rem; color:#4b5563;">
-                        ✅ Token berhasil diekstrak dari atribut data-params.<br>
-                        📏 Panjang token: ${token.length} karakter
+                    <button class="copy-btn" onclick="copyToClipboard('${escapeHtml(token).replace(/'/g, "\\'")}')">
+                        📋 Salin Token
+                    </button>
+                    <div style="margin-top: 10px; font-size: 12px; color: #975a16;">
+                        ✅ Panjang token: ${token.length} karakter
                     </div>
                 </div>
             `;
-            
-            const copyBtn = document.getElementById('copyTokenBtn');
-            if (copyBtn) {
-                copyBtn.addEventListener('click', () => {
-                    navigator.clipboard.writeText(token).then(() => {
-                        const originalText = copyBtn.innerText;
-                        copyBtn.innerText = "✅ Tersalin!";
-                        setTimeout(() => { copyBtn.innerText = originalText; }, 1600);
-                    }).catch(() => {
-                        alert("Gagal menyalin token, silakan salin manual.");
-                    });
-                });
-            }
         }
         
         function escapeHtml(str) {
@@ -417,92 +366,137 @@
             });
         }
         
-        async function processUrl(url) {
+        window.copyToClipboard = function(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Token berhasil disalin ke clipboard!');
+            }).catch(() => {
+                prompt('Salin manual token berikut:', text);
+            });
+        };
+        
+        // ==================== AUTO FETCH (Try with multiple methods) ====================
+        async function fetchGoogleFormHtml(url) {
+            // Normalisasi URL
+            if (!url.startsWith('http')) {
+                url = 'https://' + url;
+            }
+            
+            // Method 1: Coba dengan fetch langsung (mungkin kena CORS)
+            try {
+                console.log("Method 1: Fetch langsung...");
+                const response = await fetch(url, { mode: 'no-cors' });
+                // no-cors tidak bisa baca response, skip
+            } catch(e) {}
+            
+            // Method 2: Coba dengan berbagai proxy (timeout pendek)
+            const proxies = [
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+                `https://cors-anywhere.herokuapp.com/${url}`,
+                `https://corsproxy.io/?${encodeURIComponent(url)}`
+            ];
+            
+            for (let proxy of proxies) {
+                try {
+                    console.log("Mencoba proxy:", proxy);
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 7000);
+                    
+                    const response = await fetch(proxy, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    
+                    if (response.ok) {
+                        const text = await response.text();
+                        if (text && text.length > 1000) {
+                            console.log("✅ Berhasil ambil HTML via proxy");
+                            return text;
+                        }
+                    }
+                } catch (err) {
+                    console.log("Proxy gagal:", err.message);
+                    continue;
+                }
+            }
+            
+            throw new Error("Tidak bisa mengambil HTML. Gunakan metode manual paste.");
+        }
+        
+        async function autoExtract() {
+            let url = document.getElementById('formUrl').value.trim();
             if (!url) {
-                setStatus("⚠️ Masukkan URL Google Form terlebih dahulu.", true);
+                document.getElementById('status').innerHTML = '⚠️ Masukkan URL Google Form terlebih dahulu';
                 return;
             }
             
-            setStatus("🔄 Mengambil konten Google Form melalui proxy... (mohon tunggu 5-10 detik)");
-            resultContainer.innerHTML = `<div style="padding:20px; text-align:center;">⏳ Mengunduh & memproses halaman...</div>`;
+            document.getElementById('status').innerHTML = '<span class="loading"></span> Mengambil HTML Google Form... (maks 7 detik)';
+            document.getElementById('result').innerHTML = '';
             
             try {
-                const htmlContent = await fetchGoogleFormHtml(url);
-                if (!htmlContent || htmlContent.length < 100) {
-                    throw new Error("HTML yang didapat terlalu pendek, halaman mungkin memerlukan login atau tidak bisa diakses");
-                }
+                const html = await fetchGoogleFormHtml(url);
+                document.getElementById('status').innerHTML = '✅ HTML berhasil diambil, mengekstrak token...';
                 
-                setStatus("✅ Halaman berhasil diunduh. Mencari token dalam struktur data-params...");
-                const token = extractTokenFromHtml(htmlContent);
-                
+                const token = extractTokenFromHtml(html);
                 if (token) {
-                    setStatus(`✨ Token sukses ditemukan! Panjang: ${token.length} karakter.`);
-                    displayToken(token);
+                    document.getElementById('status').innerHTML = '🎉 Token berhasil ditemukan!';
+                    displayResult(token, 'auto');
                 } else {
-                    setStatus("⚠️ Token tidak dapat diekstrak dari halaman ini.", true);
-                    displayToken(null, "Scanning data-params selesai, pola [2,100,[...]] tidak ditemukan");
+                    document.getElementById('status').innerHTML = '⚠️ Token tidak ditemukan dalam HTML';
+                    displayResult(null);
                 }
             } catch (err) {
-                console.error(err);
-                setStatus(`❌ Error: ${err.message || "Gagal mengambil data"}`, true);
-                resultContainer.innerHTML = `<div class="error-box">
-                    🚫 Gagal memuat halaman: ${escapeHtml(err.message)}<br><br>
-                    💡 Tips:<br>
-                    • Pastikan URL dapat diakses publik (tidak perlu login)<br>
-                    • Klik tombol "Uji Demo" untuk melihat cara kerja ekstraksi<br>
-                    • Beberapa Google Form mungkin memblokir proxy, coba buka langsung di browser
-                </div>`;
+                document.getElementById('status').innerHTML = `❌ ${err.message}`;
+                displayResult(null);
             }
         }
         
-        // ================= DEMO YANG PASTI BERHASIL =================
+        // ==================== MANUAL PASTE ====================
+        function manualExtract() {
+            const html = document.getElementById('manualHtml').value.trim();
+            if (!html) {
+                alert('Silakan paste HTML Google Form terlebih dahulu!');
+                return;
+            }
+            
+            document.getElementById('status').innerHTML = '📝 Memproses HTML manual...';
+            const token = extractTokenFromHtml(html);
+            
+            if (token) {
+                document.getElementById('status').innerHTML = '🎉 Token berhasil diekstrak dari HTML manual!';
+                displayResult(token, 'manual');
+            } else {
+                document.getElementById('status').innerHTML = '⚠️ Token tidak ditemukan dalam HTML yang diberikan';
+                displayResult(null);
+            }
+        }
+        
+        // ==================== DEMO ====================
         function runDemo() {
-            // Membuat HTML persis seperti struktur yang diminta dengan token contoh
             const demoHtml = `<!DOCTYPE html>
             <html>
-            <head><title>Demo Google Form</title></head>
             <body>
-                <div jsmodel="CP1oW" data-params="%.@.[438151161,\"DEMO_TOKEN\",null,0,[[236907170,null,true,null,[[2,100,[\"TOKEN_DARI_DEMO_12345\"]]],null,null,null,null,null,[]]],null,null,null,null,null,null,[null,\"TOKEN\"],\"i1\",\"i2\",\"i3\",false,\"i4\"]">
-                    Ini adalah simulasi Google Form
+                <div jsmodel="CP1oW" data-params="%.@.[438151161,\"DEMO_TOKEN\",null,0,[[236907170,null,true,null,[[2,100,[\"CONTOH_TOKEN_DEMO_12345abcde\"]]],null,null,null,null,null,[]]],null,null,null,null,null,null,[null,\"TOKEN\"],\"i1\",\"i2\",\"i3\",false,\"i4\"]">
+                    Demo Google Form
                 </div>
-                <div>Konten biasa</div>
             </body>
             </html>`;
             
-            setStatus("🧪 Mode Demo: Menggunakan contoh HTML dengan token 'TOKEN_DARI_DEMO_12345'");
+            document.getElementById('status').innerHTML = '🎯 Mode demo: menampilkan contoh token...';
             const token = extractTokenFromHtml(demoHtml);
             
             if (token) {
-                setStatus("✅ Demo berhasil! Token ditemukan dalam struktur contoh.");
-                displayToken(token, "Demo menggunakan pola [2,100,[\"TOKEN\"]]");
+                document.getElementById('status').innerHTML = '✅ Demo berhasil! Token ditemukan.';
+                displayResult(token, 'demo');
             } else {
-                setStatus("⚠️ Demo gagal (seharusnya berhasil) - ini anomali, cek console.", true);
-                displayToken(null, "Demo HTML sudah benar, ekstraktor gagal mengenali pola");
+                document.getElementById('status').innerHTML = '⚠️ Demo gagal (seharusnya berhasil)';
+                displayResult(null);
             }
         }
         
-        // ================= EVENT LISTENERS =================
-        fetchBtn.addEventListener('click', () => {
-            let rawUrl = urlInput.value.trim();
-            if (!rawUrl) {
-                setStatus("Harap isi link Google Form terlebih dahulu.", true);
-                return;
-            }
-            if (!rawUrl.startsWith('http')) {
-                rawUrl = 'https://' + rawUrl;
-                urlInput.value = rawUrl;
-            }
-            processUrl(rawUrl);
-        });
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('fetchBtn').addEventListener('click', autoExtract);
+        document.getElementById('demoBtn').addEventListener('click', runDemo);
+        document.getElementById('pasteBtn').addEventListener('click', manualExtract);
         
-        testDemoBtn.addEventListener('click', runDemo);
-        
-        // Set placeholder contoh
-        urlInput.placeholder = "https://docs.google.com/forms/d/e/1FAIpQLS.../viewform";
-        
-        // Info di console
-        console.log("✅ Token Extractor siap digunakan. Klik tombol Demo untuk testing.");
-    })();
-</script>
+        console.log("✅ Aplikasi siap! Klik 'Demo Sampel' untuk testing");
+    </script>
 </body>
 </html>
