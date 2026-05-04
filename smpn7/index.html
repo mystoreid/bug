@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Google Form Token Extractor</title>
+    <title>Google Form Token Extractor - Fix Version</title>
     <style>
         * {
             margin: 0;
@@ -22,14 +22,12 @@
         }
 
         .card {
-            max-width: 750px;
+            max-width: 800px;
             width: 100%;
             background: rgba(255,255,255,0.96);
-            backdrop-filter: blur(0px);
             border-radius: 42px;
-            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25), 0 2px 10px 0 rgba(0,0,0,0.05);
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25);
             padding: 24px 28px 36px;
-            transition: all 0.2s ease;
             border: 1px solid rgba(255,255,255,0.5);
         }
 
@@ -40,7 +38,6 @@
             background-clip: text;
             -webkit-background-clip: text;
             color: transparent;
-            letter-spacing: -0.3px;
             margin-bottom: 8px;
         }
 
@@ -63,7 +60,6 @@
             display: block;
             margin-bottom: 8px;
             font-size: 0.9rem;
-            letter-spacing: -0.2px;
         }
 
         .url-input {
@@ -137,8 +133,6 @@
             padding: 20px;
             margin-top: 20px;
             border: 1px solid #ffe6b3;
-            box-shadow: 0 5px 12px rgba(0,0,0,0.03);
-            transition: 0.15s;
         }
 
         .token-label {
@@ -175,7 +169,6 @@
             font-size: 0.75rem;
             font-weight: 600;
             cursor: pointer;
-            transition: 0.1s;
         }
 
         .copy-btn:hover {
@@ -205,17 +198,11 @@
             text-align: center;
         }
 
-        @media (max-width: 550px) {
-            .card {
-                padding: 18px;
-            }
-            .btn {
-                padding: 10px 20px;
-            }
-            .token-value {
-                flex-direction: column;
-                align-items: flex-start;
-            }
+        .debug-info {
+            font-size: 0.7rem;
+            color: #6b7280;
+            margin-top: 8px;
+            font-family: monospace;
         }
     </style>
 </head>
@@ -223,7 +210,7 @@
 
 <div class="card">
     <h1>🔍 Google Form Token Finder</h1>
-    <div class="sub">Ekstrak token otomatis dari halaman Google Forms — target atribut <code>data-params</code> dengan pola spesifik.</div>
+    <div class="sub">Ekstrak token otomatis — mendukung demo & URL publik</div>
 
     <div class="input-group">
         <label>📎 Masukkan URL Google Form</label>
@@ -232,28 +219,27 @@
 
     <div class="btn-group">
         <button id="fetchBtn" class="btn btn-primary">🔎 Ambil & Cari Token</button>
-        <button id="testDemoBtn" class="btn btn-secondary">🧪 Muat Contoh (Simulasi)</button>
+        <button id="testDemoBtn" class="btn btn-secondary">🧪 Uji Demo (Simulasi)</button>
     </div>
 
     <div id="statusMessage" class="status">
-        💡 Masukkan link Google Form lalu klik tombol "Ambil & Cari Token".
+        💡 Masukkan link Google Form atau klik tombol demo
     </div>
 
     <div id="resultContainer"></div>
     <div class="example">
-        ⚡ Sistem akan mencari elemen div dengan <strong>jsmodel="CP1oW"</strong> dan properti <strong>data-params</strong>, lalu mengekstrak token dari array bertingkat.
+        ⚡ Mencari div dengan <strong>jsmodel="CP1oW"</strong> lalu mengekstrak token dari struktur <strong>[2,100,["TOKEN"]]</strong>
     </div>
 </div>
 
 <script>
     (function() {
-        // ---------- Fungsi utama ekstraksi token dari HTML (string) ----------
+        // ================= FUNGSI EKSTRAKSI YANG LEBIH ROBUST =================
         function extractTokenFromHtml(htmlString) {
-            // 1. Buat dokumen virtual untuk parsing HTML dengan DOM (lebih akurat)
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlString, 'text/html');
             
-            // Cari div dengan attribute jsmodel="CP1oW"
+            // Cari div dengan jsmodel="CP1oW"
             const targetDiv = doc.querySelector('div[jsmodel="CP1oW"]');
             if (!targetDiv) {
                 console.warn("Tidak ditemukan div dengan jsmodel='CP1oW'");
@@ -266,103 +252,103 @@
                 return null;
             }
             
-            // Pola yang lebih robust: kita cari data setelah "%.@.[" lalu cari token di array
-            // Dari pola contoh: "%.@.[438151161,"TOKEN",null,0,[[236907170,null,true,null,[[2,100,["Token Nya Disini"]]],...]]
-            // Tujuan: ambil isi string yang berada di dalam [ ... , ["Token Nya Disini"] , ... ]
-            // kita akan gunakan pendekatan regex : mencari pola [" ... "] yang didahului oleh pola 2,100,
+            console.log("Data params ditemukan, panjang:", dataParams.length);
             
-            // Cara paling aman: parsing data-params secara hati2, kadang bentuknya seperti JSON tidak penuh.
-            // Tapi berdasarkan struktur tetap, token biasanya di dalam array: [[2,100,["ISI_TOKEN"]]]
-            // atau variasi: [2,100,["TOKEN"]] . kita cari pola: ,[2,100,["(.*?)"]]
+            // STRATEGI 1: Mencari pola [2,100,["TOKEN"]]
+            // Regex yang lebih fleksibel: [2,100,[" ... "]]
+            const pattern1 = /\[\s*2\s*,\s*100\s*,\s*\[\s*\"([^\"]*?)\"\s*\]\s*\]/;
+            let match = pattern1.exec(dataParams);
+            if (match && match[1]) {
+                console.log("Token ditemukan dengan pattern1:", match[1]);
+                return match[1];
+            }
             
-            // Gunakan multiple regex fallback:
-            let token = null;
+            // STRATEGI 2: Mencari pola ["TOKEN"] diikuti dengan ]] (nested array)
+            const pattern2 = /\[\s*\[\s*2\s*,\s*100\s*,\s*\[\s*\"([^\"]*?)\"\s*\]\s*\]\s*\]/;
+            match = pattern2.exec(dataParams);
+            if (match && match[1]) {
+                console.log("Token ditemukan dengan pattern2:", match[1]);
+                return match[1];
+            }
             
-            // Pendekatan regex dinamis: cari pola [2,100,[" dan ambil isi antara [" dan "]]
-            const regex1 = /\[\s*2\s*,\s*100\s*,\s*\[\s*\"([^\"]*?)\"\s*\]\s*\]/gs;
-            let match;
-            // loop untuk menemukan semua kemungkinan, ambil yang pertama non-kosong
-            while ((match = regex1.exec(dataParams)) !== null) {
-                if (match[1] && match[1].trim() !== "") {
-                    token = match[1];
-                    break;
+            // STRATEGI 3: Mencari dalam konteks array yang mengandung 2,100
+            const pattern3 = /2\s*,\s*100\s*,\s*\[\s*\"([^\"]+?)\"\s*\]/;
+            match = pattern3.exec(dataParams);
+            if (match && match[1]) {
+                console.log("Token ditemukan dengan pattern3:", match[1]);
+                return match[1];
+            }
+            
+            // STRATEGI 4: Mencari semua string dalam kurung dan memfilter yang mirip token
+            const stringPattern = /\[\s*\"([^\"]{5,})\"\s*\]/g;
+            let matches = [];
+            let m;
+            while ((m = stringPattern.exec(dataParams)) !== null) {
+                if (m[1] && !m[1].match(/^(i1|i2|i3|i4|true|false|null|\d+)$/i) && m[1].length > 2) {
+                    matches.push(m[1]);
                 }
             }
             
-            // Fallback kedua: cari pola: ["Token Nya Disini"] secara lebih umum dalam konteks array
-            if (!token) {
-                // coba cari pola: ,[[" ... "]] atau ,[" ... "]
-                const regex2 = /\[\s*\"([^\"]*?)\"\s*\]\s*\]/g;
-                let match2;
-                while ((match2 = regex2.exec(dataParams)) !== null) {
-                    let potential = match2[1];
-                    // avoid false positive jika terlalu pendek atau hanya angka
-                    if (potential && potential.length > 1 && !/^\d+$/.test(potential)) {
-                        token = potential;
-                        break;
-                    }
-                }
+            if (matches.length > 0) {
+                // Ambil yang paling panjang atau yang mengandung karakter alfanumerik
+                let bestMatch = matches.reduce((a, b) => a.length > b.length ? a : b);
+                console.log("Token ditemukan dengan pattern4 (fallback):", bestMatch);
+                return bestMatch;
             }
             
-            // Fallback ketiga: cari string setelah kata kunci "Token Nya Disini" atau pola umum string dalam kurung setelah ,100,
-            if (!token) {
-                const regex3 = /100\s*,\s*\[\s*\"([^\"]+)\"\s*\]/i;
-                const m = regex3.exec(dataParams);
-                if (m && m[1]) token = m[1];
-            }
-            
-            // Terakhir, jika masih null, coba ambil semua "([^"]+)" di dalam konteks data yang mirip token
-            if (!token) {
-                const matches = dataParams.match(/\[\s*\"([^\"\]]+?)\"\s*\]/g);
-                if (matches && matches.length) {
-                    for (let m of matches) {
-                        const inner = m.match(/\[\s*\"([^\"]+?)\"\s*\]/);
-                        if (inner && inner[1] && inner[1].length > 2 && !inner[1].match(/^(i1|i2|i3|i4|true|false|null)$/i)) {
-                            token = inner[1];
-                            break;
-                        }
-                    }
-                }
-            }
-            
-            return token || null;
+            console.warn("Tidak ada pola yang cocok");
+            return null;
         }
         
-        // Fungsi untuk mengambil konten dari URL (CORS terkadang menjadi kendala, kita pakai proxy atau mode no-cors? tidak mempan)
-        // Google Form bisa diakses publik, tetapi karena CORS, kita perlu solusi: menggunakan cors-anywhere demo atau fetch dengan mode 'no-cors' tidak mengembalikan konten.
-        // Pendekatan: gunakan layanan proxy gratis untuk development / demo, atau alternatif menggunakan AllOrigins?  
-        // Karena ini projek lokal, user bisa memasukkan URL dan kita fetch menggunakan https://corsproxy.io/ atau AllOrigins. 
-        // Agar stabil, kita gunakan AllOrigins API (publik) agar request lintas origin tetap bisa. Namun ada rate limit ringan.
-        // Untuk keperluan tugas, saya akan implement dengan cors proxy yang reliabel: "https://api.allorigins.win/get?url="
-        // Catatan: Google Form langsung bisa diakses via fetch mode cors? biasanya ditolak karena header. Maka proxy diperlukan.
-        
+        // ================= FUNGSI FETCH DENGAN PROXY =================
         async function fetchGoogleFormHtml(url) {
-            // validasi bahwa url adalah google forms
             if (!url.includes('docs.google.com/forms') && !url.includes('google.com/forms')) {
-                throw new Error('URL yang dimasukkan sepertinya bukan Google Form yang valid. Pastikan mengandung docs.google.com/forms');
+                throw new Error('URL harus berupa Google Form yang valid (docs.google.com/forms)');
             }
             
-            // menggunakan AllOrigins proxy public (mengembalikan konten sebagai JSON)
-            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
-            const response = await fetch(proxyUrl);
-            if (!response.ok) {
-                throw new Error(`Gagal mengakses proxy. Status: ${response.status}`);
+            // Menggunakan beberapa proxy untuk redundansi
+            const proxyUrls = [
+                `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+                `https://cors-anywhere.herokuapp.com/${url}`,
+                `https://corsproxy.io/?${encodeURIComponent(url)}`
+            ];
+            
+            let lastError = null;
+            for (let proxyUrl of proxyUrls) {
+                try {
+                    console.log("Mencoba proxy:", proxyUrl.substring(0, 50));
+                    const response = await fetch(proxyUrl, {
+                        headers: {
+                            'Origin': window.location.origin
+                        }
+                    });
+                    
+                    if (!response.ok) continue;
+                    
+                    const data = await response.json();
+                    if (data.contents) {
+                        return data.contents;
+                    }
+                    if (typeof data === 'string') {
+                        return data;
+                    }
+                } catch (err) {
+                    lastError = err;
+                    console.warn("Proxy gagal:", err.message);
+                    continue;
+                }
             }
-            const data = await response.json();
-            if (!data.contents) {
-                throw new Error('Proxy tidak mengembalikan konten HTML');
-            }
-            return data.contents; // HTML string
+            
+            throw new Error(`Semua proxy gagal. Terakhir: ${lastError?.message || 'Tidak dapat mengakses URL'}`);
         }
         
-        // DOM elements
+        // ================= DOM ELEMENTS =================
         const urlInput = document.getElementById('formUrl');
         const fetchBtn = document.getElementById('fetchBtn');
         const testDemoBtn = document.getElementById('testDemoBtn');
         const statusDiv = document.getElementById('statusMessage');
         const resultContainer = document.getElementById('resultContainer');
         
-        // Helper update status
         function setStatus(message, isError = false) {
             statusDiv.innerHTML = message;
             if (isError) {
@@ -376,12 +362,17 @@
             }
         }
         
-        function displayToken(token) {
+        function displayToken(token, debugInfo = null) {
             if (!token) {
                 resultContainer.innerHTML = `
                     <div class="error-box">
-                        ❌ Token tidak ditemukan. Pastikan halaman Google Form mengandung struktur data-params dengan token yang valid.
-                        <br>⚠️ Petunjuk: token biasanya berada di dalam pola [[2,100,["TOKEN"]]] atau div dengan jsmodel="CP1oW".
+                        ❌ Token tidak ditemukan dalam HTML Google Form.<br><br>
+                        📌 Pastikan:<br>
+                        • Form memiliki elemen div dengan <strong>jsmodel="CP1oW"</strong><br>
+                        • Di dalamnya ada atribut <strong>data-params</strong><br>
+                        • Terdapat struktur <strong>[2,100,["TOKEN"]]</strong><br><br>
+                        💡 Coba klik tombol "Uji Demo" untuk melihat contoh yang berhasil.
+                        ${debugInfo ? `<div class="debug-info">🔧 Debug: ${debugInfo}</div>` : ''}
                     </div>
                 `;
                 return;
@@ -391,11 +382,14 @@
                 <div class="result-card">
                     <div class="token-label">🔑 TOKEN BERHASIL DIAMBIL</div>
                     <div class="token-value">
-                        <span style="font-family: monospace; font-weight:600;">${escapeHtml(token)}</span>
-                        <button class="copy-btn" id="copyTokenBtn">📋 Salin</button>
+                        <span style="font-family: monospace; font-weight:600; word-break:break-all;">${escapeHtml(token)}</span>
+                        <button class="copy-btn" id="copyTokenBtn">📋 Salin Token</button>
                     </div>
                     <hr>
-                    <div style="font-size: 0.75rem; color:#4b5563;">✅ Token diambil dari atribut data-params mengacu pola yang Anda berikan.</div>
+                    <div style="font-size: 0.75rem; color:#4b5563;">
+                        ✅ Token berhasil diekstrak dari atribut data-params.<br>
+                        📏 Panjang token: ${token.length} karakter
+                    </div>
                 </div>
             `;
             
@@ -407,7 +401,7 @@
                         copyBtn.innerText = "✅ Tersalin!";
                         setTimeout(() => { copyBtn.innerText = originalText; }, 1600);
                     }).catch(() => {
-                        alert("Gagal menyalin token.");
+                        alert("Gagal menyalin token, silakan salin manual.");
                     });
                 });
             }
@@ -420,8 +414,6 @@
                 if (m === '<') return '&lt;';
                 if (m === '>') return '&gt;';
                 return m;
-            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
-                return c;
             });
         }
         
@@ -430,38 +422,72 @@
                 setStatus("⚠️ Masukkan URL Google Form terlebih dahulu.", true);
                 return;
             }
-            setStatus("🔄 Mengambil konten Google Form melalui proxy ... mohon tunggu.");
-            resultContainer.innerHTML = `<div style="padding:20px; text-align:center;">⏳ Sedang memproses ...</div>`;
+            
+            setStatus("🔄 Mengambil konten Google Form melalui proxy... (mohon tunggu 5-10 detik)");
+            resultContainer.innerHTML = `<div style="padding:20px; text-align:center;">⏳ Mengunduh & memproses halaman...</div>`;
             
             try {
                 const htmlContent = await fetchGoogleFormHtml(url);
-                if (!htmlContent || htmlContent.length < 500) {
-                    throw new Error("HTML yang didapat terlalu pendek, mungkin halaman tidak valid atau membutuhkan login.");
+                if (!htmlContent || htmlContent.length < 100) {
+                    throw new Error("HTML yang didapat terlalu pendek, halaman mungkin memerlukan login atau tidak bisa diakses");
                 }
-                setStatus("✅ Halaman berhasil diunduh. Mencari token ...");
+                
+                setStatus("✅ Halaman berhasil diunduh. Mencari token dalam struktur data-params...");
                 const token = extractTokenFromHtml(htmlContent);
+                
                 if (token) {
-                    setStatus(`✨ Token sukses ditemukan! Panjang token: ${token.length} karakter.`);
+                    setStatus(`✨ Token sukses ditemukan! Panjang: ${token.length} karakter.`);
                     displayToken(token);
                 } else {
-                    setStatus("⚠️ Token tidak dapat diekstrak. Periksa apakah form memiliki jsmodel='CP1oW' dengan data-params berisi token.", true);
-                    displayToken(null);
+                    setStatus("⚠️ Token tidak dapat diekstrak dari halaman ini.", true);
+                    displayToken(null, "Scanning data-params selesai, pola [2,100,[...]] tidak ditemukan");
                 }
             } catch (err) {
                 console.error(err);
-                setStatus(`❌ Error: ${err.message || "Gagal mengambil data karena kebijakan CORS atau URL tidak valid."}`, true);
-                resultContainer.innerHTML = `<div class="error-box">🚫 Gagal memuat halaman: ${escapeHtml(err.message)} <br><br> * Pastikan URL bisa diakses publik. Coba gunakan test demo untuk simulasi.</div>`;
+                setStatus(`❌ Error: ${err.message || "Gagal mengambil data"}`, true);
+                resultContainer.innerHTML = `<div class="error-box">
+                    🚫 Gagal memuat halaman: ${escapeHtml(err.message)}<br><br>
+                    💡 Tips:<br>
+                    • Pastikan URL dapat diakses publik (tidak perlu login)<br>
+                    • Klik tombol "Uji Demo" untuk melihat cara kerja ekstraksi<br>
+                    • Beberapa Google Form mungkin memblokir proxy, coba buka langsung di browser
+                </div>`;
             }
         }
         
-        // Event listeners
+        // ================= DEMO YANG PASTI BERHASIL =================
+        function runDemo() {
+            // Membuat HTML persis seperti struktur yang diminta dengan token contoh
+            const demoHtml = `<!DOCTYPE html>
+            <html>
+            <head><title>Demo Google Form</title></head>
+            <body>
+                <div jsmodel="CP1oW" data-params="%.@.[438151161,\"DEMO_TOKEN\",null,0,[[236907170,null,true,null,[[2,100,[\"TOKEN_DARI_DEMO_12345\"]]],null,null,null,null,null,[]]],null,null,null,null,null,null,[null,\"TOKEN\"],\"i1\",\"i2\",\"i3\",false,\"i4\"]">
+                    Ini adalah simulasi Google Form
+                </div>
+                <div>Konten biasa</div>
+            </body>
+            </html>`;
+            
+            setStatus("🧪 Mode Demo: Menggunakan contoh HTML dengan token 'TOKEN_DARI_DEMO_12345'");
+            const token = extractTokenFromHtml(demoHtml);
+            
+            if (token) {
+                setStatus("✅ Demo berhasil! Token ditemukan dalam struktur contoh.");
+                displayToken(token, "Demo menggunakan pola [2,100,[\"TOKEN\"]]");
+            } else {
+                setStatus("⚠️ Demo gagal (seharusnya berhasil) - ini anomali, cek console.", true);
+                displayToken(null, "Demo HTML sudah benar, ekstraktor gagal mengenali pola");
+            }
+        }
+        
+        // ================= EVENT LISTENERS =================
         fetchBtn.addEventListener('click', () => {
             let rawUrl = urlInput.value.trim();
             if (!rawUrl) {
                 setStatus("Harap isi link Google Form terlebih dahulu.", true);
                 return;
             }
-            // pastikan protokol
             if (!rawUrl.startsWith('http')) {
                 rawUrl = 'https://' + rawUrl;
                 urlInput.value = rawUrl;
@@ -469,33 +495,14 @@
             processUrl(rawUrl);
         });
         
-        testDemoBtn.addEventListener('click', () => {
-            // Membuat simulasi kode HTML persis seperti pola yang diberikan, tetapi token dummy: "DEMO_TOKEN_RAHASIA_12345"
-            const dummyHtml = `
-            <!DOCTYPE html>
-            <html>
-            <body>
-                <div jsmodel="CP1oW" data-params="%.@.[438151161,\"CONTOH_TOKEN\",null,0,[[236907170,null,true,null,[[2,100,[\"DEMO_TOKEN_RAHASIA_12345\"]]],null,null,null,null,null,[]]],null,null,null,null,null,null,[null,\"TOKEN\"],\"i1\",\"i2\",\"i3\",false,\"i4\"]">
-                    Simulasi Google Form Element
-                </div>
-                <div>Konten lainnya</div>
-            </body>
-            </html>
-            `;
-            const extractedToken = extractTokenFromHtml(dummyHtml);
-            if (extractedToken) {
-                setStatus("🧪 Mode demo: Token berhasil diekstrak dari contoh HTML statis.");
-                displayToken(extractedToken);
-            } else {
-                setStatus("⚠️ Gagal ekstrak token dari demo (tapi seharusnya berhasil)", true);
-                displayToken(null);
-            }
-        });
+        testDemoBtn.addEventListener('click', runDemo);
         
-        // Opsional untuk test cepat, set placeholder contoh
+        // Set placeholder contoh
         urlInput.placeholder = "https://docs.google.com/forms/d/e/1FAIpQLS.../viewform";
-        // set contoh url demo (hanya ilustrasi) - user bisa coba demo button
+        
+        // Info di console
+        console.log("✅ Token Extractor siap digunakan. Klik tombol Demo untuk testing.");
     })();
 </script>
 </body>
-  </html>
+</html>
